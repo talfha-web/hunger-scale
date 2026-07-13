@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מד רעב</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EEF0E6;
+    --card:#FBF9F2;
+    --ink:#23303A;
+    --ink-soft:#5C6B63;
+    --outline:#C7CFBB;
+    --amber:#A9C686;
+    --clay:#6FA37A;
+    --teal:#2F6B4A;
+    --cream:#FBF8F1;
+    --danger:#A8455E;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Inter',sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    padding:32px 20px 60px;
+  }
+  .wrap{max-width:640px;margin:0 auto;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:clamp(26px,5vw,34px);
+    line-height:1.15;
+    margin:0 0 28px;
+  }
+  .panel{
+    display:flex;
+    gap:24px;
+    align-items:stretch;
+    background:var(--card);
+    border:1px solid var(--outline);
+    border-radius:18px;
+    padding:24px;
+  }
+  .vessel-col{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:12px;
+    flex:0 0 100px;
+  }
+  .vessel-frame{
+    position:relative;
+    width:64px;
+    height:280px;
+    border:2px solid var(--outline);
+    border-radius:10px 10px 6px 6px;
+    overflow:hidden;
+    background:var(--bg);
+  }
+  .vessel-fill{
+    position:absolute;
+    bottom:0;left:0;right:0;
+    height:50%;
+    background-image:linear-gradient(to top, var(--amber) 0%, var(--amber) 30%, var(--clay) 50%, var(--teal) 75%, var(--teal) 100%);
+    background-size:100% 280px;
+    background-position:bottom;
+    background-repeat:no-repeat;
+    transition:height 0.45s cubic-bezier(.4,0,.2,1);
+  }
+  .vessel-fill::after{
+    content:"";
+    position:absolute;
+    top:0;left:0;right:0;
+    height:6px;
+    background:rgba(255,255,255,0.35);
+  }
+  .level-readout{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+  .rungs{
+    flex:1;
+    display:flex;
+    flex-direction:column-reverse;
+    gap:4px;
+  }
+  .rung{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:8px 10px;
+    border-radius:10px;
+    cursor:pointer;
+    border:1px solid transparent;
+    transition:background 0.15s, border-color 0.15s;
+  }
+  .rung:hover{background:rgba(0,0,0,0.03);}
+  .rung.selected{
+    background:#FFFFFF;
+    border-color:var(--outline);
+  }
+  .rung .num{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    width:18px;
+    color:var(--ink-soft);
+    flex:none;
+  }
+  .rung.selected .num{color:var(--ink);font-weight:500;}
+  .rung .label{
+    font-size:14px;
+    font-weight:500;
+  }
+  .rung .desc{
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-inline-start:auto;
+    display:none;
+  }
+  .rung.selected .desc{display:inline;}
+  .actions{
+    margin-top:20px;
+    display:flex;
+    justify-content:flex-end;
+  }
+  button.primary{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:14px;
+    background:var(--teal);
+    color:var(--cream);
+    border:none;
+    padding:12px 22px;
+    border-radius:999px;
+    cursor:pointer;
+    transition:transform 0.15s, background 0.15s;
+  }
+  button.primary:hover{background:#255653;}
+  button.primary:active{transform:scale(0.97);}
+
+  .history{margin-top:36px;}
+  .history h2{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:18px;
+    margin:0 0 4px;
+  }
+  .history .sub{
+    font-size:13px;
+    color:var(--ink-soft);
+    margin:0 0 14px;
+  }
+  .entry{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:12px 4px;
+    border-bottom:1px solid var(--outline);
+  }
+  .entry:last-child{border-bottom:none;}
+  .dot{
+    width:10px;height:10px;border-radius:50%;
+    flex:none;
+  }
+  .entry .time{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+    flex:none;
+    width:110px;
+  }
+  .entry .txt{font-size:14px;}
+  .entry .txt b{font-weight:600;}
+  .empty{
+    font-size:13px;
+    color:var(--ink-soft);
+    padding:12px 4px;
+  }
+  .clear-link{
+    display:inline-block;
+    margin-top:14px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    cursor:pointer;
+    text-decoration:underline;
+    text-underline-offset:2px;
+  }
+  .clear-link:hover{color:var(--danger);}
+
+  @media (max-width:520px){
+    .panel{flex-direction:column;align-items:center;}
+    .vessel-col{flex-direction:row;flex:none;}
+    .vessel-frame{width:44px;height:160px;}
+    .vessel-fill{background-size:100% 160px;}
+    .rungs{width:100%;}
+    .rung .desc{display:none !important;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .vessel-fill{transition:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">בדיקת רעב</div>
+  <h1>כמה רעב/ה את/ה<br>ממש עכשיו?</h1>
+
+  <div class="panel">
+    <div class="vessel-col">
+      <div class="vessel-frame">
+        <div class="vessel-fill" id="vesselFill"></div>
+      </div>
+      <div class="level-readout" id="levelReadout">5 / 10</div>
+    </div>
+    <div class="rungs" id="rungs"></div>
+  </div>
+
+  <div class="actions" style="align-items:center; gap:12px;">
+    <span id="saveStatus" style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ink-soft);"></span>
+    <button class="primary" id="logBtn">שמור בדיקה</button>
+  </div>
+
+  <div class="history">
+    <h2>היסטוריה</h2>
+    <p class="sub">הבדיקות האחרונות שלך</p>
+    <div id="entries"></div>
+    <span class="clear-link" id="clearLink">נקה היסטוריה</span>
+  </div>
+</div>
+
+<script>
+const LEVELS = [
+  {n:1, label:"רעב באופן כואב", desc:"חלש/ה, סחרחורת", color:"#A9C686"},
+  {n:2, label:"רעב מאוד", desc:"עצבני/ת, אנרגיה נמוכה", color:"#A0C17E"},
+  {n:3, label:"רעב/ה", desc:"הבטן מקרקרת", color:"#94BB79"},
+  {n:4, label:"קצת רעב/ה", desc:"מתחיל/ה לחשוב על אוכל", color:"#88B475"},
+  {n:5, label:"ניטרלי", desc:"לא רעב/ה, לא שבע/ה", color:"#6FA37A"},
+  {n:6, label:"שבע/ה למחצה", desc:"נוח, האנרגיה חוזרת", color:"#5D9975"},
+  {n:7, label:"שבע/ה", desc:"נעים, אפשר לעצור כאן", color:"#4C8D6C"},
+  {n:8, label:"קצת יותר מדי שבע/ה", desc:"מעט מוגזם", color:"#3E7F5F"},
+  {n:9, label:"שבע/ה מאוד", desc:"כבד, לא נוח", color:"#357556"},
+  {n:10, label:"שבע/ה באופן כואב", desc:"תפוח/ה, קשה לזוז", color:"#2F6B4A"},
+];
+
+let selected = 5;
+let entries = [];
+
+const rungsEl = document.getElementById('rungs');
+const vesselFill = document.getElementById('vesselFill');
+const levelReadout = document.getElementById('levelReadout');
+const entriesEl = document.getElementById('entries');
+
+function renderRungs(){
+  rungsEl.innerHTML = '';
+  LEVELS.forEach(lv => {
+    const div = document.createElement('div');
+    div.className = 'rung' + (lv.n === selected ? ' selected' : '');
+    div.innerHTML = `<span class="num">${lv.n}</span><span class="label">${lv.label}</span><span class="desc">${lv.desc}</span>`;
+    div.addEventListener('click', () => { selected = lv.n; update(); });
+    rungsEl.appendChild(div);
+  });
+}
+
+function update(){
+  vesselFill.style.height = (selected * 10) + '%';
+  const lv = LEVELS[selected - 1];
+  levelReadout.textContent = `${selected} / 10 · ${lv.label}`;
+  renderRungs();
+}
+
+function fmtTime(ts){
+  const d = new Date(ts);
+  const now = new Date();
+  const sameDay = d.toDateString() === now.toDateString();
+  const time = d.toLocaleTimeString('he-IL', {hour:'2-digit', minute:'2-digit'});
+  if(sameDay) return `היום ${time}`;
+  return d.toLocaleDateString('he-IL', {day:'2-digit', month:'2-digit'}) + ' ' + time;
+}
+
+function renderEntries(){
+  if(!entries.length){
+    entriesEl.innerHTML = '<div class="empty">עוד אין בדיקות. שמרו בדיקה כדי להתחיל את היומן.</div>';
+    return;
+  }
+  const sorted = [...entries].sort((a,b) => b.ts - a.ts).slice(0, 12);
+  entriesEl.innerHTML = sorted.map(e => {
+    const lv = LEVELS[e.level - 1];
+    return `<div class="entry">
+      <span class="dot" style="background:${lv.color}"></span>
+      <span class="time">${fmtTime(e.ts)}</span>
+      <span class="txt"><b>${e.level}</b> · ${lv.label}</span>
+    </div>`;
+  }).join('');
+}
+
+const hasClaudeStorage = () => typeof window.storage !== 'undefined' && window.storage && typeof window.storage.get === 'function';
+
+async function loadEntries(){
+  try{
+    if(hasClaudeStorage()){
+      const res = await window.storage.get('hunger-entries', false);
+      entries = res && res.value ? JSON.parse(res.value) : [];
+    }else{
+      const raw = localStorage.getItem('hunger-entries');
+      entries = raw ? JSON.parse(raw) : [];
+    }
+  }catch(e){
+    entries = [];
+    document.getElementById('saveStatus').textContent = 'שגיאת טעינה: ' + e.message;
+  }
+  renderEntries();
+}
+
+async function saveEntries(){
+  const statusEl = document.getElementById('saveStatus');
+  try{
+    if(hasClaudeStorage()){
+      await window.storage.set('hunger-entries', JSON.stringify(entries), false);
+      statusEl.textContent = 'נשמר (Claude storage)';
+    }else{
+      localStorage.setItem('hunger-entries', JSON.stringify(entries));
+      // verify it actually persisted (some browsers silently no-op in restricted contexts)
+      const check = localStorage.getItem('hunger-entries');
+      if(check){
+        statusEl.textContent = 'נשמר (localStorage)';
+      }else{
+        statusEl.textContent = 'השמירה נכשלה - localStorage לא זמין כאן';
+      }
+    }
+  }catch(e){
+    console.error('storage error', e);
+    statusEl.textContent = 'שגיאת שמירה: ' + e.message;
+  }
+  setTimeout(() => { statusEl.textContent = ''; }, 4000);
+}
+
+document.getElementById('logBtn').addEventListener('click', async () => {
+  entries.push({level: selected, ts: Date.now()});
+  renderEntries();
+  await saveEntries();
+});
+
+document.getElementById('clearLink').addEventListener('click', async () => {
+  entries = [];
+  renderEntries();
+  await saveEntries();
+});
+
+update();
+loadEntries();
+</script>
+</body>
+</html>
